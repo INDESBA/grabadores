@@ -1,0 +1,30 @@
+name: alienland cctv diario
+on:
+  schedule:
+    - cron: "17 14 * * *"   # 11:17 Buenos Aires: sale ~12:00 (10:00 en la costa este de EE.UU.)
+    - cron: "41 16 * * *"   # interiores (bar, ABA, casino, pasillos del hotel, arcade) 1ra del día
+    - cron: "11 23 * * *"   # interiores 2da del día
+  workflow_dispatch:
+    inputs:
+      cam:
+        description: "numero de camara (vacio = la del dia)"
+        required: false
+      dry:
+        description: "1 = prueba sin publicar"
+        required: false
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools }
+      - run: npm i --no-save puppeteer-core@23
+      - run: node tools/cctv-rec.mjs
+        env:
+          CAM: ${{ github.event.inputs.cam }}
+          SCHED: ${{ github.event.schedule }}
+          DRY: ${{ github.event.inputs.dry }}

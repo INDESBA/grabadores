@@ -1,0 +1,37 @@
+name: wuelga reel animado
+on:
+  schedule:
+    - cron: "52 18 * * *"
+    - cron: "52 23 * * *"
+  workflow_dispatch:
+    inputs:
+      nota:
+        description: "id de la nota (vacío = automática)"
+        required: false
+      tpl:
+        description: "plantilla A o B (vacío = automática)"
+        required: false
+      dry:
+        description: "1 = prueba (no se publica)"
+        required: false
+      mode:
+        description: "cortina = graba la cortina de Wuelga News"
+        required: false
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji >/dev/null
+      - run: npm i --no-save puppeteer-core@23
+      - run: node tools/wn-reel.mjs
+        env:
+          NOTA: ${{ github.event.inputs.nota }}
+          TPL: ${{ github.event.inputs.tpl }}
+          DRY: ${{ github.event.inputs.dry }}
+          MODE: ${{ github.event.inputs.mode }}
